@@ -173,13 +173,24 @@ const SIGNS = (function () {
     lamp(40, '#FF2B2B', which === 'r', arrow && which === 'r', flash) +
     lamp(100, '#FFD21F', which === 'y', arrow && which === 'y', flash) +
     lamp(160, '#22DD55', which === 'g', arrow && which === 'g', flash));
-  const hand = (arm) => svg(
-    `<rect x="70" y="60" width="110" height="90" rx="16" fill="#3B82F6" stroke="${K}" stroke-width="4"/>` +
-    `<rect x="84" y="70" width="82" height="34" rx="6" fill="#BFE3FF" stroke="${K}" stroke-width="3"/>` +
-    `<rect x="78" y="118" width="22" height="12" rx="3" fill="#FF4D4D"/><rect x="150" y="118" width="22" height="12" rx="3" fill="#FF4D4D"/>` +
-    `<circle cx="86" cy="160" r="0"/><rect x="82" y="148" width="20" height="16" rx="4" fill="${K}"/><rect x="148" y="148" width="20" height="16" rx="4" fill="${K}"/>` +
-    `<path d="${arm}" fill="none" stroke="#F2C29B" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>` +
-    txt(125, 188, 'REAR VIEW', 14, '#c3cbe0'));
+  // Rear view of a car. The driver sits on the left; the arm starts at their shoulder (sleeve), passes out of
+  // the side window and ends in a hand, so it reads as the driver's own arm.
+  const hand = (fore, hx, hy) => {
+    const SH = '#F97316', SK = '#F2C29B';
+    const limb = (d, col, w) => `<path d="${d}" fill="none" stroke="${K}" stroke-width="${w + 4}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    return svg(
+      `<rect x="62" y="98" width="126" height="56" rx="12" fill="#3B82F6" stroke="${K}" stroke-width="4"/>` +
+      `<path d="M78 100 L92 56 H158 L172 100 Z" fill="#3B82F6" stroke="${K}" stroke-width="4" stroke-linejoin="round"/>` +
+      `<path d="M88 97 L98 64 H152 L162 97 Z" fill="#BFE3FF" stroke="${K}" stroke-width="2.5" stroke-linejoin="round"/>` +
+      `<path d="M92 97 V93 Q92 85 103 85 Q114 85 114 93 V97 Z" fill="${SH}" stroke="${K}" stroke-width="2"/>` +
+      `<circle cx="103" cy="77" r="8" fill="#4a3424" stroke="${K}" stroke-width="2"/>` +
+      `<rect x="70" y="114" width="26" height="12" rx="3" fill="#FF4D4D" stroke="${K}" stroke-width="1.5"/><rect x="154" y="114" width="26" height="12" rx="3" fill="#FF4D4D" stroke="${K}" stroke-width="1.5"/>` +
+      `<rect x="106" y="128" width="38" height="14" rx="2" fill="#fff" stroke="${K}" stroke-width="1.5"/>` +
+      `<rect x="72" y="152" width="22" height="16" rx="4" fill="${K}"/><rect x="156" y="152" width="22" height="16" rx="4" fill="${K}"/>` +
+      limb('M95 91 H62 ' + fore, SK, 6) + limb('M95 91 H80', SH, 7) +
+      `<circle cx="${hx}" cy="${hy}" r="6" fill="${SK}" stroke="${K}" stroke-width="2"/>` +
+      txt(125, 192, 'REAR VIEW', 13, '#c3cbe0'));
+  };
 
   const S = {
     'stop': () => svg(oct(100, 100, 96, W) + oct(100, 100, 89, R) + txt(100, 119, 'STOP', 54, W)),
@@ -226,9 +237,9 @@ const SIGNS = (function () {
     'light-green-arrow': () => light('g', true),
     'light-flash-yellow-arrow': () => light('y', true, true),
     'light-red-arrow': () => light('r', true),
-    'hand-left': () => hand('M72 96 H14'),
-    'hand-right': () => hand('M72 96 H40 V40'),
-    'hand-stop': () => hand('M72 96 H42 L30 150')
+    'hand-left': () => hand('H46', 42, 91),
+    'hand-right': () => hand('V68', 62, 64),
+    'hand-stop': () => hand('V116', 62, 120)
   };
   // Official MUTCD artwork (inlined by build.py) wins; the code-drawn version is the fallback and is used inside scenes.
   const official = (id) => (typeof A !== 'undefined' && A.sign && A.sign[id]) || null;
@@ -276,9 +287,9 @@ add('s07','signs','sign',WHAT,'Railroad crossing ahead',['Roundabout ahead','Res
 add('s08','signs','sign','This sign at a railroad crossing means the same as a…','Yield sign',['Stop sign','Do Not Enter sign','Speed limit sign'],
   'The white X-shaped crossbuck has the same meaning as a yield sign: yield to trains.',C7+'Railroad Crossing',{sign:'crossbuck'});
 add('s09','signs','sign',WHAT,'No passing zone',['Yield ahead','Lane ends','Slow-moving vehicle'],
-  'The pennant on the left side of the road marks the start of a no passing zone.',C7+'Sign Shapes chart',{sign:'pennant',img:1});
+  'The guide’s Sign Shapes chart: Pennant = No Passing Zone.',C7+'Sign Shapes chart',{sign:'pennant'});
 add('s10','signs','sign','What does this sign SHAPE warn you about?','School zone or school crossing',['Railroad crossing','No passing zone','Hospital ahead'],
-  'The five-sided shape is used for school signs. Slow down and watch for children.',C7+'Sign Shapes chart; School Crossing',{sign:'pentagon',img:1});
+  'The guide’s Sign Shapes chart: Pentagon = School. At a school crossing, slow down and watch for children crossing the road.',C7+'Sign Shapes chart; School Crossing',{sign:'pentagon'});
 add('s11','signs','sign',WHAT,'Stop sign ahead',['Stop here right now','Signal ahead','Four-way stop'],
   'There is a stop sign ahead on the road you are on. Be prepared to stop.',C7+'Warning Signs: Stop Ahead',{sign:'stopahead'});
 add('s12','signs','sign',WHAT,'Traffic signal ahead',['Railroad crossing ahead','Stop sign ahead','Flashing lights mean go'],
@@ -307,8 +318,8 @@ add('s25','signs','sign',WHAT,'Do not drive off the pavement here',['Rough road 
   'Soft Shoulder: the shoulder ahead is soft. Do not drive off the pavement.',C7+'Warning Signs: Soft Shoulder',{sign:'softshoulder'});
 add('s26','signs','sign','This emblem on the back of a vehicle means it travels…','Less than 25 mph',['Less than 40 mph','With hazardous cargo','Only in daylight'],
   'A reflective orange triangle means the vehicle is traveling less than 25 mph, like farm or construction equipment.',C7+'Slow Moving Vehicle',{sign:'smv'});
-add('s27','signs','sign','A sign in this color and shape warns of…','A work zone',['A school zone','A hospital zone','A scenic route'],
-  'Work zone signs are fluorescent orange. Obey them and be extremely careful.',C7+'Work Zone Signs',{sign:'roadwork'});
+add('s27','signs','sign','A sign in this COLOR warns of…','A work zone',['A school zone','A hospital zone','A scenic route'],
+  'Orange = Construction. Work zone signs are fluorescent orange. Obey them and be extremely careful.',C7+'Work Zone Signs',{sign:'roadwork'});
 add('s28','signs','sign',WHAT,'No left turn',['Left turn only','No U-turn','Left lane closed'],
   'A red circle with a red slash over a symbol means you cannot do that thing.',C7+'Regulatory Signs',{sign:'noleft'});
 add('s29','signs','sign',WHAT,'No U-turn',['U-turn lane','No left turn','Roundabout ahead'],
@@ -345,7 +356,7 @@ add('s46','signs','sign',WHAT,'Hospital nearby',['Helicopter pad','Hotel','Highw
   'Service signs are blue with white letters or symbols and show services such as rest areas and hospitals.',C7+'Service Signs',{sign:'hospital'});
 add('s47','signs','sign',WHAT,'No trucks allowed',['Truck route','Trucks use right lane','Truck crossing ahead'],
   'A red circle with a red slash over a symbol means you cannot do that thing. No Trucks is one of the common ones.',C7+'Regulatory Signs',{sign:'notrucks'});
-add('s48','signs','sign',WHAT,'Railroad tracks cross the side road, close by',['Railroad crossing straight ahead','Train station ahead','Bridge on side road'],
+add('s48','signs','sign',WHAT,'Railroad tracks very close to the intersection',['Railroad crossing straight ahead','Train station ahead','Bridge on side road'],
   'A warning of a railway crossing very close to the intersection. Use caution when crossing the tracks.',C7+'Warning Signs: Side Road Railroad Crossing',{sign:'rrside'});
 add('s49','signs','sign','Where is this large arrow sign posted?','On the outside of a sharp turn',['At the start of a one-way street','At a highway exit','Before a detour'],
   'A large arrow may be seen on the outside of a turn. Slow down for the sharp change of direction.',C7+'Warning Signs: Large Arrow',{sign:'bigarrow'});
@@ -363,8 +374,8 @@ add('g03','signals','sign','Steady yellow. What should you do?','Stop, unless yo
   'Stop for a steady yellow unless you are within the intersection or so close you cannot safely stop.',C7+'Traffic Signals',{sign:'light-yellow'});
 add('g04','signals','sign','The light turns green. What must you do first?','Yield to traffic and pedestrians still in the intersection',['Go right away, you have the right-of-way','Honk, then go','Wait three seconds'],
   'On green you can go, but you must first yield to traffic and pedestrians still in the intersection.',C7+'Traffic Signals',{sign:'light-green'});
-add('g05','signals','sign','What does this arrow mean?','You may turn that way; oncoming traffic is stopped',['Turn only after yielding to oncoming cars','Stop and wait','Lane closed'],
-  'A green arrow means you can drive in the direction of the arrow. Opposing traffic is stopped by a red light.',C7+'Left Turn Signals',{sign:'light-green-arrow'});
+add('g05','signals','sign','What does this arrow mean?','You may drive the way the arrow points',['Turn only after yielding to oncoming cars','Stop and wait','Lane closed'],
+  'A green arrow tells you that you can drive in the direction the arrow is pointing. You must be in the proper lane and the way must be clear of all traffic and pedestrians.',C7+'Traffic Signals: Green Arrow',{sign:'light-green-arrow'});
 add('g06','signals','sign','What does this flashing yellow arrow mean?','Turn only after yielding to oncoming traffic',['Turn freely, oncoming cars are stopped','Stop, no turn allowed','The signal is broken'],
   'A flashing yellow arrow lets you turn, but you must wait for a gap in opposing traffic and yield to pedestrians.',C7+'Left Turn Signals',{sign:'light-flash-yellow-arrow'});
 add('g07','signals','sign','What does a steady red arrow mean?','Stop and wait; no turn that way yet',['Turn after yielding','Slow down and turn','Turn if no one is coming'],
@@ -376,9 +387,9 @@ add('g09','signals','tf','After a complete stop, you may turn right on red if th
 add('g10','signals','mc','An officer waves you to stop but your light is green. You…','Stop. The officer overrules the signal',['Go. The light overrules the officer','Honk and go slowly'],
   'You must obey traffic officers at all times, and ignore any signs or signals that say otherwise.',C7+'Traffic Officers');
 add('g11','signals','mc','A YELLOW line on your left means traffic on the other side is going…','The opposite direction',['The same direction','Slower than you'],
-  'Yellow separates traffic traveling in opposite directions.',C7+'Pavement Markings');
+  'Yellow separates traffic traveling in opposite directions.',C7+'Meanings of Pavement Markings; Direction of Traffic');
 add('g12','signals','mc','A WHITE line between lanes means the traffic next to you is going…','The same direction',['The opposite direction','Into a turn lane'],
-  'White separates traffic traveling in the same direction.',C7+'Pavement Markings');
+  'White separates traffic traveling in the same direction.',C7+'Meanings of Pavement Markings; Direction of Traffic');
 add('g13','signals','mc','Which line may be crossed to pass?','A broken line',['A solid line','A double solid line'],
   'Broken lines may be crossed in a passing maneuver. Solid lines should not be.',C7+'Meanings of Pavement Markings');
 add('g14','signals','tf','You may cross two solid yellow lines to pass a slow car if nobody is coming.',false,null,
@@ -388,7 +399,7 @@ add('g15','signals','mc','There is a solid yellow line on YOUR side of the cente
 add('g16','signals','mc','A solid white line along the right side of the road marks the…','Right edge of the road',['Bike lane','Passing lane'],
   'A solid white line marks the right edge of many roads.',C7+'Direction of Traffic');
 add('g17','signals','mc','At a stop sign with a stop line AND a crosswalk, stop before the…','Stop line',['Crosswalk','Cross street'],
-  'Stop before the stop line. If there is none, before the crosswalk. If neither, before entering the intersection.',C7+'Crosswalks and Stop Lines; Stop');
+  'You must stop at the stop line if one is present. With no stop line, stop before the crosswalk or before entering the intersection.',C7+'Crosswalks and Stop Lines; Stop');
 add('g18','signals','num','You may travel in a two-way left-turn lane for no more than…','500 feet',['100 feet','1,000 feet','One block only'],
   'Do not use the center turn lane as a travel lane. A vehicle may not travel in it for more than 500 feet.','Ch. 3 – Two-Way Left-Turn Lanes');
 add('g19','signals','tf','You may use a center two-way left-turn lane to pull out from a side street and wait to merge.',false,null,
@@ -416,7 +427,7 @@ add('r04','row','scene','No signs. Both arrive together. Tap who goes first.','B
 add('r05','row','scene','Four-way stop. B stopped first. Tap who goes first.','B',['A','C'],
   'The first driver to reach a four-way stop goes first, after a complete stop.','Ch. 3 – Intersections',
   {scene:{k:'cross',ctl:'stop',cars:[{id:'A',from:'S',col:'blue',tag:'3rd'},{id:'B',from:'W',col:'green',tag:'1st'},{id:'C',from:'N',col:'red',tag:'2nd'}]}});
-add('r06','row','tf','The law gives the right-of-way to certain drivers.',false,null,
+add('r06','row','mc','In the guide, the right-of-way law tells drivers who must…','Yield the right-of-way',['Take the right-of-way','Speed up to clear the way'],
   'The law says who must YIELD the right-of-way. It does not give it to anyone. You must do everything you can to avoid a crash.','Ch. 3 – Right-of-Way');
 add('r07','row','mc','You are pulling out of a driveway onto a street. Who yields?','You do, to cars on the street and pedestrians',['Cars on the street yield to you','Whoever is slower'],
   'Drivers entering a road from a driveway, alley or roadside must yield to vehicles already on the main road, and to pedestrians.','Ch. 3 – Intersections');
@@ -438,8 +449,8 @@ add('r15','row','tf','If your light is green, pedestrians still in the intersect
   'Even facing a green light you must yield the right-of-way to all pedestrians in the intersection.','Ch. 4 – As a Driver, You Should Know');
 add('r16','row','tf','You may pass a car that has stopped at a crosswalk to let someone cross.',false,null,
   'Do not pass a vehicle that has stopped or slowed down for a pedestrian.','Ch. 4 – As a Driver, You Should Know');
-add('r17','row','mc','A funeral procession is going through a red light. You have green. You…','Wait. The procession has the right-of-way',['Go. Green means go','Honk and merge into it'],
-  'An organized funeral procession has the right-of-way at all intersections regardless of signals, except for emergency vehicles.','Ch. 4 – Funeral Processions');
+add('r17','row','mc','A funeral procession is going through a red light. It is crossing your path and you have green. You…','Wait. The procession has the right-of-way',['Go. Green means go','Honk and merge into it'],
+  'An organized funeral procession has the right-of-way at all intersections regardless of signals, except for emergency vehicles or when law enforcement directs otherwise.','Ch. 4 – Funeral Processions');
 add('r18','row','tf','You may drive between the cars of a moving funeral procession if there is a gap.',false,null,
   'Do not drive between vehicles that are part of a procession while they are in motion.','Ch. 4 – Funeral Processions');
 add('r19','row','num','Lights flashing at a railroad crossing. Stop this far from the tracks:','15 to 50 feet',['5 to 10 feet','100 to 150 feet','Right at the rail'],
@@ -448,7 +459,7 @@ add('r20','row','mc','The train passes but there are two tracks. Before crossing
   'If there are two or more tracks, look for a second train before you cross.',C7+'Railroad Crossing');
 add('r21','row','tf','You should start across railroad tracks only when there is room for your car on the other side.',true,null,
   'Never start to cross the tracks until there is room for your vehicle on the other side.',C7+'Railroad Crossing');
-add('r22','row','mc','At a J-turn you want to go left across a four-lane highway. First you…','Turn right, then use the left-turn crossover',['Cross both directions at once','Wait in the median for a gap'],
+add('r22','row','mc','At a J-turn you want to go left across a four-lane highway. First you…','Turn right, merge far left, then turn left',['Cross both directions at once','Wait in the median for a gap'],
   'At a J-turn, drivers turn right with traffic, merge to the far left lane, then make a left turn the way they want to go.','Ch. 3 – J-Turn Intersections');
 add('r23','row','tf','It is legal to drive on a sidewalk as long as you go slowly.',false,null,
   'It is illegal to drive on a sidewalk except to cross it, and you must yield to pedestrians when you do.','Ch. 3 – Intersections');
@@ -459,19 +470,19 @@ add('r24','row','mc','The paved "truck apron" in the middle of a roundabout is f
 add('m01','moves','num','Signal at least this far before you turn:','100 feet',['25 feet','50 feet','500 feet'],
   'You should signal at least 100 feet before you turn so other drivers can be ready.','Ch. 3 – Hand and Vehicle Signals');
 add('m02','moves','sign','What is this driver signaling?','Left turn',['Right turn','Stop or slowing','Pass me'],
-  'Arm straight out means a left turn.','Ch. 3 – Hand and Vehicle Signals (picture)',{sign:'hand-left',img:1});
+  'Arm straight out means a left turn.','Ch. 3 – Hand and Vehicle Signals (picture, p. 24)',{sign:'hand-left'});
 add('m03','moves','sign','What is this driver signaling?','Right turn',['Left turn','Stop or slowing','Hello'],
-  'Arm bent up at the elbow means a right turn.','Ch. 3 – Hand and Vehicle Signals (picture)',{sign:'hand-right',img:1});
+  'Arm bent up at the elbow means a right turn.','Ch. 3 – Hand and Vehicle Signals (picture, p. 24)',{sign:'hand-right'});
 add('m04','moves','sign','What is this driver signaling?','Stop or slowing down',['Left turn','Right turn','Backing up'],
-  'Arm angled down means stopping or slowing.','Ch. 3 – Hand and Vehicle Signals (picture)',{sign:'hand-stop',img:1});
+  'Arm angled down means stopping or slowing.','Ch. 3 – Hand and Vehicle Signals (picture, p. 24)',{sign:'hand-stop'});
 add('m05','moves','mc','With no signs or lane markings, turn FROM the lane that is…','Closest to the way you want to go',['Farthest from the corner','In the middle'],
   'Turn from the lane closest to the direction you want to go, into the lane closest to the one you came from.','Ch. 3 – Turns');
 add('m06','moves','tf','Before a right turn you should swing wide to the left to make room.',false,null,
   'Avoid swinging wide. The driver behind may think you are changing lanes and try to pass on the right.','Ch. 3 – Right Turns');
 add('m07','moves','mc','Where is a U-turn NOT allowed?','At an intersection with a traffic signal',['On a wide, empty street','Anywhere outside city limits'],
-  'Never make a U-turn at an intersection controlled by a traffic signal or police officer, on a curve, or near a hill crest.','Ch. 3 – U-Turns');
+  'Never make a U-turn at a No U-Turn sign or at an intersection controlled by a traffic signal or police officer. Do not make one on a curve or near a hill crest where others may not see you.','Ch. 3 – U-Turns');
 add('m08','moves','mc','When may you pass another vehicle on the RIGHT?','When it is turning left',['When it is going under the limit','When you use the shoulder'],
-  'You may pass on the right when the vehicle ahead is making or about to make a left turn (and on roads with multiple lanes your way).','Ch. 3 – Passing on the Right');
+  'You may pass on the right when the vehicle ahead is making or about to make a left turn (also on a one-way street, or a road with two or more lanes each way).','Ch. 3 – Passing on the Right');
 add('m09','moves','tf','You may drive onto the shoulder to pass a car that is turning left.',false,null,
   'Passing on the right may never be done by driving off the paved or main traveled portion of the roadway.','Ch. 3 – Passing on the Right');
 add('m10','moves','num','Do not pass on the left within this distance of an intersection or railroad crossing:','100 feet',['25 feet','500 feet','1,000 feet'],
@@ -480,14 +491,14 @@ add('m11','moves','mc','Another car starts to pass you. You should…','Stay in 
   'If another vehicle begins to pass you, stay in your lane and do not increase your speed.','Ch. 6 – Being Passed');
 add('m12','moves','mc','After passing, move back to the right when you can see the other car…','In your rearview mirror',['Beside your back door','Out of your side window'],
   'Do not turn back into the right lane until you see the passed vehicle in your rearview mirror.','Ch. 6 – Passing on Highways');
-add('m13','moves','mc','On a highway, the left lane is for…','Passing only',['Driving faster all the time','Trucks'],
-  'Use the left lane only to pass another vehicle. Keep right otherwise.','Ch. 6 – Passing on Highways');
+add('m13','moves','mc','On a highway, the left lane is mainly for…','Passing',['Driving faster all the time','Trucks'],
+  'Use the left lane only to pass another vehicle. Keep right unless you are passing, letting a driver enter, or getting ready for a legal left turn.','Ch. 6 – Passing on Highways');
 add('m14','moves','tf','On a two-lane road you must finish passing BEFORE the no-passing zone begins.',true,null,
   'You must complete passing before you enter the no passing zone.',C7+'No Passing Zones');
 add('m15','moves','scene','Parking DOWNHILL. Which way do you turn the front wheels?','Right',['Left'],
   'Downhill, with or without a curb: turn wheels to the right.','Ch. 5 – Parking on Hills',{scene:{k:'hill',dir:'down',curb:true}});
 add('m16','moves','scene','Parking UPHILL with a curb. Which way do you turn the front wheels?','Left',['Right'],
-  'Uphill with a curb: turn wheels to the left, so the car rolls back into the curb.','Ch. 5 – Parking on Hills',{scene:{k:'hill',dir:'up',curb:true}});
+  'Uphill with a curb: turn wheels to the left.','Ch. 5 – Parking on Hills',{scene:{k:'hill',dir:'up',curb:true}});
 add('m17','moves','scene','Parking UPHILL with NO curb. Which way do you turn the front wheels?','Right',['Left'],
   'Uphill without a curb: turn wheels to the right, so the car rolls away from traffic.','Ch. 5 – Parking on Hills',{scene:{k:'hill',dir:'up',curb:false}});
 add('m18','moves','mc','A curb painted this color means no parking:','Yellow',['White','Green'],
@@ -513,7 +524,7 @@ add('h01','share','scene','Two-lane road. Bus has red lights flashing and stop a
 add('h02','share','scene','Four-lane road. Bus is stopped on the far side. You are going the opposite way.','Keep going',['Stop'],
   'You do not have to stop when traveling the opposite direction on a highway with four or more lanes. Stay alert.','Ch. 3 – School Buses',{scene:{k:'bus',lanes:4,you:'opp'}});
 add('h03','share','scene','Four-lane road. You are BEHIND the bus, going the same way.','Stop',['Keep going'],
-  'Following traffic must always stop. Only opposite-direction traffic on four or more lanes is excused.','Ch. 3 – School Buses',{scene:{k:'bus',lanes:4,you:'same'}});
+  'Vehicles behind the bus must stop. The four-lane exception is only for traffic going the opposite way.','Ch. 3 – School Buses',{scene:{k:'bus',lanes:4,you:'same'}});
 add('h04','share','scene','Highway divided by a median. Bus stopped on the other side.','Keep going',['Stop'],
   'You do not have to stop when going the opposite direction on a highway divided by a median. Stay alert.','Ch. 3 – School Buses',{scene:{k:'bus',lanes:'div',you:'opp'}});
 add('h05','share','mc','You stopped for a school bus. When can you go?','When the bus moves or the driver signals you',['As soon as the kids are off','After counting to ten'],
@@ -543,7 +554,7 @@ add('h16','share','mc','After passing a truck, pull back in when you can see…'
 add('h17','share','mc','A big truck ahead signals right but swings LEFT. It is probably…','Making a wide right turn',['Changing its mind','Letting you pass on the right'],
   'Large trucks may swing out to the left as the first step in making a right turn. Watch its signals before passing.','Ch. 4 – Sharing The Road With Large Trucks');
 add('h18','share','num','At 55 mph a loaded tractor-trailer may need this much room to stop:','Almost 400 feet',['About 130 feet','About 200 feet','About 60 feet'],
-  'A car at 55 mph stops in about 130–140 feet. A fully loaded tractor-trailer may take almost 400 feet.','Ch. 4 – Sharing The Road With Large Trucks');
+  'A fully loaded tractor-trailer may take almost 400 feet to come to a complete stop, far more than a car.','Ch. 4 – Sharing The Road With Large Trucks');
 add('h19','share','mc','You need to turn right, and a bicyclist is just ahead of you. You…','Slow down and stay behind until you can turn',['Pass and turn in front','Honk so they move over'],
   'If you are following a bicyclist and need to turn right, slow down and remain behind the cyclist until you can turn.','Ch. 4 – Mopeds and Bicycles');
 add('h20','share','tf','You may drive across a bicycle lane to make a turn, but you must yield to bicyclists in it.',true,null,
@@ -562,13 +573,13 @@ add('h25','share','tf','Mopeds are allowed on the interstate as long as they sta
 /* ------------------------------------------------------- SPEED AND SPACE */
 add('p01','speed','num','Speed limit in any city, town or village unless posted otherwise:','25 mph',['20 mph','30 mph','35 mph'],
   'The speed limit in any city, town, or village is 25 mph, unless posted otherwise.',C7+'Speed Limit');
-add('p02','speed','num','Top speed limit on Missouri interstates:','70 mph',['65 mph','75 mph','80 mph'],
-  'Missouri interstate highways have a maximum speed limit of 70 mph. Lower limits are posted in urban areas.',C7+'Speed Limit');
+add('p02','speed','num','The guide says the maximum speed limit on Missouri interstate highways is:','70 mph',['55 mph','60 mph','65 mph'],
+  'Missouri interstate highways have a maximum speed limit of 70 mph. Lower limits are posted in urban areas. (Heads up: the table in the same section lists 75 for rural interstates. The guide disagrees with itself here; its sentence says 70.)',C7+'Speed Limit');
 add('p03','speed','num','Slowest you may drive on an interstate in normal conditions:','40 mph',['30 mph','45 mph','55 mph'],
   'You may not drive slower than 40 mph on interstate highways under normal roadway conditions.',C7+'Speed Limit');
 add('p04','speed','num','Speed limit on Missouri lettered roads unless posted:','55 mph',['45 mph','60 mph','65 mph'],
   'Lettered roads: 55 mph unless posted otherwise.',C7+'Speed Limit (table)');
-add('p05','speed','num','Safe following distance on a normal dry day:','3 seconds',['1 second','2 car lengths','10 seconds'],
+add('p05','speed','num','The guide’s rule for a safe following distance:','3 seconds',['1 second','2 car lengths','10 seconds'],
   'Use the three-second rule: if you reach the marker before counting to three, you are too close.','Ch. 8 – Three Second Rule');
 add('p06','speed','num','On snow or ice, leave this much following distance:','8 to 10 seconds',['2 to 3 seconds','4 to 5 seconds','1 second'],
   'On snow or ice leave a safe distance of about eight to ten seconds.','Ch. 9 – Winter Driving');
@@ -610,15 +621,15 @@ add('p24','speed','mc','Where do your hands go on the wheel?','Left at 7–9 o\'
   'Place your left hand between seven and nine o\'clock and your right hand between three and five o\'clock.','Ch. 8 – Steering');
 add('p25','speed','tf','Going much slower than other traffic can be just as dangerous as speeding.',true,null,
   'Going much slower than other vehicles can be just as bad as speeding. Keep pace with traffic within the limit.','Ch. 6 – Adjusting to Traffic');
-add('p26','speed','mc','You may stop on the shoulder of a highway…','Only in an emergency',['To make a phone call','To check a map any time'],
-  'Never stop on the highway itself. You can stop on the shoulder in an emergency, with flashers on.','Ch. 6 – Stopping');
+add('p26','speed','mc','You have an emergency on the highway. Where may you stop?','On the shoulder',['In your travel lane','In the left lane, flashers on'],
+  'Never stop on the highway itself. You can stop on the shoulder of the highway in an emergency.','Ch. 6 – Stopping');
 
 /* ----------------------------------------------- WEATHER AND EMERGENCIES */
 add('c01','cond','num','Switch to low beams when an oncoming car is within…','500 feet',['100 feet','300 feet','1,000 feet'],
   'Use low beams when you come within 500 feet (about one block) of an oncoming vehicle.','Ch. 9 – Night Driving');
 add('c02','cond','num','Use low beams when FOLLOWING another car within…','300 feet',['50 feet','500 feet','1,000 feet'],
   'Use your low beams when following another vehicle within 300 feet.','Ch. 9 – Night Driving');
-add('c03','cond','mc','Headlights must be on from…','½ hour after sunset to ½ hour before sunrise',['Sunset to sunrise exactly','9 p.m. to 5 a.m.'],
+add('c03','cond','mc','At night, turn your headlights on from…','½ hour after sunset to ½ hour before sunrise',['Sunset to sunrise exactly','9 p.m. to 5 a.m.'],
   'Turn your headlights on from ½ hour after sunset until ½ hour before sunrise.','Ch. 9 – Night Driving');
 add('c04','cond','tf','If the weather makes you use your windshield wipers, your headlights must be on.',true,null,
   'You must use your headlights any time weather conditions require the use of your windshield wipers.','Ch. 9 – Headlight Use');
@@ -671,10 +682,10 @@ add('c26','cond','mc','Your hood flies up and blocks the windshield. You…','Ro
 add('l01','law','num','Youngest age for a Missouri instruction permit:','15',['14','15½','16'],
   'Instruction Permit, eligible age: 15.','Ch. 1 – Instruction Permit');
 add('l02','law','num','Questions on the written test, and how many you need right:','25 questions, 20 right',['20 questions, 15 right','25 questions, 18 right','50 questions, 40 right'],
-  'The written test is 25 multiple-choice questions. You must answer 20 correctly to pass.','Ch. 2 – Written Test');
+  'The written test is 25 multiple-choice questions. You must answer 20 correctly to pass.','Introduction; Ch. 2 – Written Test');
 add('l03','law','mc','To get a permit you must pass which tests?','Vision, road sign and written',['Written only','Written and driving'],
   'To obtain an instruction permit: pass the vision, road sign, and written tests.','Ch. 1 – GDL Step One');
-add('l04','law','mc','Under 16 with a permit, which person may ride along as your supervisor?','A parent or grandparent in the front seat',['Any licensed 18-year-old','A licensed sibling who is 19'],
+add('l04','law','mc','Under 16 with a permit, which person may ride along as your supervisor?','A parent or grandparent in the front seat',['Any licensed 18-year-old','A licensed friend who is 21'],
   'Under 16: a parent, stepparent, grandparent, legal guardian, qualified instructor, or a person 25+ licensed 3 years with written permission.','Ch. 1 – GDL Permit Notes');
 add('l05','law','num','At 16 or older with a permit, your front-seat supervisor must be at least…','21 years old',['18 years old','19 years old','25 years old'],
   'At age 16 or older you may drive when accompanied in the front seat by a licensed driver at least 21.','Ch. 1 – GDL Permit Notes');
@@ -684,7 +695,7 @@ add('l07','law','num','Supervised driving hours needed for an intermediate licen
   '40 hours of driving instruction, including at least ten hours of nighttime driving.','Ch. 1 – GDL: To Graduate to an Intermediate License');
 add('l08','law','num','First 6 months of an intermediate license: non-family passengers under 19 allowed:','1',['0','2','3'],
   'During the first six months, no more than one passenger under 19 who is not immediate family.','Ch. 1 – GDL Driving Restrictions');
-add('l09','law','num','After the first 6 months of an intermediate license, the limit becomes:','3',['1','2','No limit'],
+add('l09','law','num','After the first 6 months of an intermediate license, non-family passengers under 19 allowed:','3',['1','2','No limit'],
   'After the first six months, no more than three passengers under 19 who are not immediate family.','Ch. 1 – GDL Driving Restrictions');
 add('l10','law','mc','With an intermediate license you may not drive alone between…','1 a.m. and 5 a.m.',['10 p.m. and 6 a.m.','Midnight and 4 a.m.'],
   'No driving alone between 1:00 a.m. and 5:00 a.m. except to or from school activities, a job, or an emergency.','Ch. 1 – GDL Driving Restrictions');
@@ -702,7 +713,7 @@ add('l16','law','num','"Abuse and Lose": under 21 with alcohol while driving, li
   'If you are younger than 21, your license may be taken away for 90 days.','Ch. 10 – Missouri\'s Abuse and Lose Law');
 add('l17','law','tf','You can be charged with DWI for driving impaired by a legal prescription.',true,null,
   'DWI covers alcohol, illegal drugs, prescription and over-the-counter medication. Penalties are exactly the same.','Ch. 10 – Physical and Mental Effects');
-add('l18','law','tf','Marijuana is legal in Missouri, so driving under its influence is legal too.',false,null,
+add('l18','law','tf','Medical marijuana is approved in Missouri, so driving under its influence is legal too.',false,null,
   'It is never legal or safe to drive while under the influence of marijuana.','Ch. 10 – Marijuana');
 add('l19','law','mc','First DWI conviction can bring up to…','6 months in jail and a $500 fine',['A warning only','1 day in jail and a $50 fine'],
   'First offense: up to six months in jail, up to a $500 fine, and a 90-day suspension.','Ch. 10 – Court-Convicted Actions');
