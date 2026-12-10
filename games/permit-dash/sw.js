@@ -1,5 +1,5 @@
 // Permit Dash offline cache. The game is one page; after the first visit it is served from the phone.
-const CACHE = 'permit-dash-7a88728764bf';
+const CACHE = 'permit-dash-c2647d7e4605';
 const FILES = ['./', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'snd/combo.mp3', 'snd/go.mp3', 'snd/lose.mp3', 'snd/medal.mp3', 'snd/right.mp3', 'snd/tap.mp3', 'snd/tick.mp3', 'snd/win.mp3', 'snd/wrong.mp3'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => {
